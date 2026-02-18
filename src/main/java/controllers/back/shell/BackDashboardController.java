@@ -32,7 +32,12 @@ import java.util.Map;
 
 public class BackDashboardController {
 
+    private static final String DASHBOARD_VIEW_PATH = "/fxml/back/dashboard/DashboardAdmin.fxml";
     private static final String USERS_VIEW_PATH = "/fxml/back/users/UserDashboard.fxml";
+    private static final String SORTIES_VIEW_PATH = "/fxml/back/sorties/SortiesAdmin.fxml";
+    private static final String LIEUX_VIEW_PATH = "/fxml/back/lieux/LieuxAdmin.fxml";
+    private static final String OFFRES_VIEW_PATH = "/fxml/back/offres/OffresAdmin.fxml";
+    private static final String EVENTS_VIEW_PATH = "/fxml/back/evenements/EvenementsAdmin.fxml";
     private static final String LOGIN_VIEW_PATH = "/fxml/common/auth/Login.fxml";
 
     @FXML private StackPane dynamicContent;
@@ -55,6 +60,7 @@ public class BackDashboardController {
     private User currentUser;
 
     private final Map<String, Node> viewCache = new HashMap<>();
+    private final Map<String, Object> controllerCache = new HashMap<>();
 
     public void setPrimaryStage(Stage primaryStage) {
         this.primaryStage = primaryStage;
@@ -76,7 +82,11 @@ public class BackDashboardController {
     public void showDashboard() {
         setActive(btnDashboard);
         setHeader("Dashboard", "Vue d’ensemble");
+<<<<<<< HEAD
         loadDashboardStats();
+=======
+        loadAndSetCachedView("dashboard", DASHBOARD_VIEW_PATH);
+>>>>>>> d794e22 (Integrate local work into founoun based on user branch)
     }
 
     @FXML
@@ -91,33 +101,40 @@ public class BackDashboardController {
     }
 
     @FXML
-    public void showLieux() {
-        setActive(btnLieux);
-        setHeader("Gestion des Lieux", "Module à brancher");
-        setContent(buildSimpleCard("Gestion des Lieux", "Branche ici l’écran CRUD des lieux عندما يكون جاهz."));
+    public void showSorties() {
+        setActive(btnSorties);
+        setHeader("Gestion des Sorties", "Catalogue, annonces, participations");
+        loadAndSetCachedView("sorties", SORTIES_VIEW_PATH);
     }
 
     @FXML
+<<<<<<< HEAD
     public void showSorties() {        if (!checkAuthorization("admin")) {
             showError("Accès refusé", "Espace réservé aux admins", "");
             return;
         }        setActive(btnSorties);
         setHeader("Gestion des Sorties", "Module à brancher");
         setContent(buildSimpleCard("Gestion des Sorties", "Branche ici l’écran CRUD des sorties عندما يكون جاهz."));
+=======
+    public void showLieux() {
+        setActive(btnLieux);
+        setHeader("Gestion des Lieux", "Catalogue, recherche, ajout, modification et suppression");
+        loadAndSetCachedView("lieux", LIEUX_VIEW_PATH);
+>>>>>>> d794e22 (Integrate local work into founoun based on user branch)
     }
 
     @FXML
     public void showOffres() {
         setActive(btnOffres);
-        setHeader("Gestion des Offres", "Module à brancher");
-        setContent(buildSimpleCard("Gestion des Offres", "Branche ici l’écran CRUD des offres عندما يكون جاهz."));
+        setHeader("Gestion des Offres", "Promos, partenariats, coupons");
+        loadAndSetCachedView("offres", OFFRES_VIEW_PATH);
     }
 
     @FXML
     public void showEvents() {
         setActive(btnEvents);
-        setHeader("Gestion des Événements", "Module à brancher");
-        setContent(buildSimpleCard("Gestion des Événements", "Branche ici l’écran CRUD des événements عندما يكون جاهz."));
+        setHeader("Gestion des Événements", "Agenda, inscriptions, gestion");
+        loadAndSetCachedView("events", EVENTS_VIEW_PATH);
     }
 
     @FXML
@@ -126,6 +143,7 @@ public class BackDashboardController {
             Stage stage = resolveStage();
             currentUser = null;
             viewCache.clear();
+            controllerCache.clear();
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource(LOGIN_VIEW_PATH));
             Parent root = loader.load();
@@ -285,7 +303,6 @@ public class BackDashboardController {
         if (pageSubtitle != null) pageSubtitle.setText(subtitle);
     }
 
-    // ✅ Fix: active state = classe "active" (CSS .navBtn.active)
     private void setActive(Button activeBtn) {
         Button[] all = {btnDashboard, btnUtilisateurs, btnSorties, btnLieux, btnOffres, btnEvents, btnGoFront};
         for (Button b : all) {
@@ -327,6 +344,9 @@ public class BackDashboardController {
     private void loadAndSetCachedView(String cacheKey, String fxmlPath) {
         Node cached = viewCache.get(cacheKey);
         if (cached != null) {
+            Object controller = controllerCache.get(cacheKey);
+            invokeIfExists(controller, "setPrimaryStage", Stage.class, resolveStage());
+            invokeIfExists(controller, "setCurrentUser", User.class, currentUser);
             setContent(cached);
             return;
         }
@@ -342,6 +362,7 @@ public class BackDashboardController {
             invokeIfExists(controller, "setCurrentUser", User.class, currentUser);
 
             viewCache.put(cacheKey, view);
+            controllerCache.put(cacheKey, controller);
             setContent(view);
 
         } catch (IOException e) {
@@ -358,27 +379,6 @@ public class BackDashboardController {
         } catch (Exception e) {
             showError("Erreur", "Injection controller", "Problème lors de " + methodName + "(): " + e.getMessage());
         }
-    }
-
-    private Node buildSimpleCard(String title, String text) {
-        javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(10);
-        box.setStyle(
-                "-fx-background-color: rgba(255,255,255,0.75);" +
-                        "-fx-background-radius: 16;" +
-                        "-fx-border-color: rgba(15,23,42,0.06);" +
-                        "-fx-border-radius: 16;" +
-                        "-fx-padding: 18;"
-        );
-
-        Label t = new Label(title);
-        t.setStyle("-fx-font-size: 18; -fx-font-weight: 900; -fx-text-fill: #163a5c;");
-
-        Label p = new Label(text);
-        p.setWrapText(true);
-        p.setStyle("-fx-font-size: 12.5; -fx-font-weight: 700; -fx-text-fill: rgba(22,58,92,0.70);");
-
-        box.getChildren().addAll(t, p);
-        return box;
     }
 
     private void showError(String title, String header, String details) {
